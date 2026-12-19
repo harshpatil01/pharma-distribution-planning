@@ -46,11 +46,17 @@ An interactive supply-chain planning studio on synthetic data. Seven linked modu
 
 **Planning question:** How can a regional distributor assign market demand to regional warehouses while balancing delivery distance, illustrative operating cost, lead time and safety stock?
 
-## Page header: banner, quick overview and animation
+## Comparing delivery routes
 
-- **One top banner.** A single sticky line states that this is a learning prototype on synthetic data, an independent 2026 rebuild of SRH Hamburg coursework (May–Jun 2024), built with Lovable and AI assistance. The other disclaimers live in one "Formulas and limitations" section instead of being repeated in every module.
-- **30-second overview.** A compact card near the top summarises the planning question, the skills the prototype demonstrates, what to try in a minute and the method. Buttons jump straight into the Network & zoning, Inventory, Distribution and KPI & scenarios modules.
-- **Illustrative route animation.** A small schematic beside the title loops one pulse along each region's current stop sequence. The paths and the caption's route count, stop count and straight-line km come from the same synthetic state as the studio, so editing a route redraws them. It is labelled illustrative, has a pause button and does not move for visitors whose device asks for reduced motion.
+**University Project (SRH Hamburg) · May–Jun 2024. Rebuilt as an interactive demo in 2026** with Lovable and Codex assistance. The route comparison is an independent extension.
+
+Choose **Shorter routes** or **Earlier deliveries**. Switch the map to **Proposed**, inspect the stop sequences, then export both plans or apply one to the seven linked modules. Undo is available until the next model edit. Each route keeps the same depot and markets. Unassigned markets remain excluded.
+
+On the synthetic starting network, the shorter plan covers 2,311.8 straight-line km per run and averages 256.0 minutes to delivery. Prioritising earlier arrivals covers 2,322.2 km and averages 221.1 minutes. These are illustrative model outputs. The two objectives favour different stop sequences.
+
+The comparison checks all orders of up to six stops per route. Longer routes use up to 16 rounds of segment reversals, with no optimality guarantee. For ties, the other objective breaks the tie. Arrival time uses annual demand as a weight, counts service at previous stops, and excludes the return to the depot. Distance and fleet costs include the return leg. The export repeats network totals on each row, so do not sum them.
+
+The schematic animation follows the selected plan, supports pause and respects reduced motion.
 
 ## Modules and how the interactions work
 
@@ -128,7 +134,7 @@ src/
     ScenarioCompare.tsx     Scenario A / B save controls and comparison table
     SchematicMap.tsx        Schematic SVG map
     ModelPulse.tsx          Illustrative looping route animation in the header
-    Intro.tsx               Top banner, header, 30-second overview, coursework context
+    Intro.tsx               Top banner, header, route comparison, coursework context
     Method.tsx              Formulas and limitations, footer
   routes/index.tsx          Single page route (?module= search param)
   test/planner-model.test.ts

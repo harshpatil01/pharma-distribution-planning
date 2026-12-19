@@ -5,7 +5,13 @@ import { ContextSection, Intro, NoticeBar } from "./Intro";
 import { Studio } from "./Studio";
 import type { ModuleId, SavedScenarios } from "./studio-types";
 
-export function Planner({ module, onModuleChange }: { module: ModuleId; onModuleChange: (m: ModuleId) => void }) {
+export function Planner({
+  module,
+  onModuleChange,
+}: {
+  module: ModuleId;
+  onModuleChange: (m: ModuleId) => void;
+}) {
   const [state, setState] = useState<StudioState>(initialState);
   const [scenarios, setScenarios] = useState<SavedScenarios>({});
   const result = useMemo(() => computeStudio(state), [state]);
@@ -16,7 +22,7 @@ export function Planner({ module, onModuleChange }: { module: ModuleId; onModule
   return (
     <div className="min-h-screen bg-background">
       <NoticeBar />
-      <Intro result={result} onOpenModule={openModule} />
+      <Intro state={state} setState={setState} result={result} onOpenModule={openModule} />
       <main>
         <Studio
           module={module}

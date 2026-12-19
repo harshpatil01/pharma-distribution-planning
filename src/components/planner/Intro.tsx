@@ -1,128 +1,256 @@
-import type { ReactNode } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Download,
+  Route,
+  Timer,
+  Undo2,
+  Waypoints,
+  Check,
+  SlidersHorizontal,
+} from "lucide-react";
 import { FRAMEWORK } from "@/lib/planner/content";
-import type { StudioResult } from "@/lib/planner/model";
+import {
+  fmt,
+  routeProposal,
+  type Goal,
+  type StudioResult,
+  type StudioState,
+} from "@/lib/planner/model";
+import { tourComparisonCsv } from "@/lib/planner/export";
+import { downloadCsv } from "@/lib/download";
+import { DeliveryArt } from "./DeliveryArt";
 import { ModelPulse } from "./ModelPulse";
 import { isModuleId, type ModuleId } from "./studio-types";
+import { tone } from "./tones";
+import "./dispatch.css";
 
 export function NoticeBar() {
   return (
-    <div role="note" aria-label="Project notice" className="sticky top-0 z-30 border-b border-notice bg-notice text-notice-foreground">
-      <p className="mx-auto max-w-7xl px-4 py-2 text-xs leading-relaxed sm:px-6 sm:text-sm">
-        <strong className="font-semibold">Learning prototype</strong> · synthetic data · independent
-        2026 rebuild of SRH Hamburg coursework (May–Jun 2024) · built with Lovable and AI assistance
+    <div className="ph-top">
+      <div className="ph-wrap">
+        <a href="#overview" className="ph-brand">
+          <Waypoints />
+          Kestrel <span>Distribution</span>
+        </a>
+        <nav>
+          <a href="#compare">Routes</a>
+          <a href="#context">Project context</a>
+          <a href="#method">Method</a>
+        </nav>
+        <a className="ph-cta" href="#studio">
+          <SlidersHorizontal />
+          Plan scenarios
+        </a>
+      </div>
+      <p role="note">
+        University Project (SRH Hamburg) · May–Jun 2024 · Rebuilt as an interactive demo in 2026
+        with AI assistance · Synthetic data
       </p>
     </div>
   );
 }
 
-const OVERVIEW: { title: string; body: ReactNode }[] = [
-  {
-    title: "Planning question",
-    body: (
-      <>
-        How can a regional distributor assign market demand to warehouses while balancing
-        distance, cost, lead time and safety stock?
-      </>
-    ),
-  },
-  {
-    title: "Skills demonstrated",
-    body: (
-      <ul className="list-disc space-y-1 pl-4 marker:text-primary">
-        <li>Spreadsheet-style modelling with explicit assumptions</li>
-        <li>Supply-chain network reasoning: zoning, safety stock, routes, fleet cost</li>
-        <li>Scenario analysis with linked presets and a scorecard</li>
-      </ul>
-    ),
-  },
-  {
-    title: "Try it in a minute",
-    body: "Save the current settings as Scenario A, apply a preset, save Scenario B and compare them side by side. Every table can be downloaded as CSV.",
-  },
-  {
-    title: "Method",
-    body: "Centre-of-gravity siting, textbook safety stock, straight-line route sequences and a monthly fleet-cost model, all shown in Formulas and limitations.",
-  },
-];
-
-const JUMPS: { id: ModuleId; label: string }[] = [
-  { id: "network", label: "Network & zoning" },
-  { id: "inventory", label: "Inventory" },
-  { id: "distribution", label: "Distribution" },
-  { id: "kpi", label: "KPI & scenarios" },
-];
-
-const secondaryBtn =
-  "inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden";
-
-export function Intro({ result, onOpenModule }: { result: StudioResult; onOpenModule: (m: ModuleId) => void }) {
+type Props = {
+  state: StudioState;
+  result: StudioResult;
+  setState: Dispatch<SetStateAction<StudioState>>;
+  onOpenModule: (m: ModuleId) => void;
+};
+export function Intro({ state, result, setState, onOpenModule }: Props) {
+  const [goal, choose] = useState<Goal>("distance");
+  const [undo, setUndo] = useState<{ before: StudioState; applied: StudioState }>();
+  const [preview, setPreview] = useState(false);
+  const next = useMemo(() => routeProposal(state, goal), [state, goal]);
+  const alt = next.alternative;
+  const canUndo = undo?.applied === state;
+  function apply() {
+    const applied = { ...state, routes: next.routes };
+    setUndo({ before: state, applied });
+    setState(applied);
+    setPreview(false);
+  }
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-6 lg:pt-10">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
-          <p className="text-sm text-muted-foreground">Interactive supply-chain planning studio</p>
-          <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
-            Pharma Distribution Planning
+    <header className="ph-wrap dispatch" id="overview">
+      <section className="ph-hero">
+        <div>
+          <p className="ph-label">
+            <span /> Regional logistics · Poland
+          </p>
+          <h1>
+            Pharma distribution
+            <br />
+            planning
           </h1>
-          <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-foreground sm:text-base">
-            Poland regional distribution network · interactive rebuild of an SRH Hamburg university
-            project (May–Jun 2024)
+          <p>
+            Compare delivery routes, test warehouse locations and see how each decision changes
+            fleet costs.
           </p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg text-muted-foreground">
-            Excel-style distribution plan for a pharmaceutical network in Poland: city-level demand,
-            regional warehouses, delivery routes, transport lead times, operating costs and safety
-            stock.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#studio" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden">
-              Open the planning studio <ArrowDown aria-hidden="true" className="size-4" />
+          <div className="ph-actions">
+            <a className="ph-cta" href="#compare">
+              Compare routes <ArrowDown />
             </a>
-            <a href="#context" className={secondaryBtn}>
-              Coursework context
-            </a>
-            <a href="#method" className={secondaryBtn}>
-              Formulas and limitations
-            </a>
+            <button className="ph-cta light" onClick={() => onOpenModule("network")}>
+              Explore network <ArrowRight />
+            </button>
           </div>
         </div>
-
-        <section
-          aria-labelledby="overview-heading"
-          className="min-w-0 rounded-lg border border-t-3 border-border border-t-primary bg-card p-5 sm:p-6 lg:col-span-2 lg:row-start-2"
-        >
-          <div className="flex flex-col gap-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-3">
-            <h2 id="overview-heading" className="text-2xl font-medium">30-second overview</h2>
-            <span className="text-xs text-muted-foreground">Full context further down the page</span>
+        <DeliveryArt />
+      </section>
+      <div className="ph-grid" id="compare">
+        <section className="ph-card ph-review">
+          <div className="ph-title">
+            <h2>Route comparison</h2>
+            <button
+              className="ph-link"
+              onClick={() =>
+                downloadCsv(
+                  tourComparisonCsv(result, alt, goal, state.demand),
+                  "route-comparison.csv",
+                )
+              }
+            >
+              <Download />
+              Export CSV
+            </button>
           </div>
-          <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            {OVERVIEW.map((o) => (
-              <div key={o.title} className="min-w-0">
-                <dt className="text-sm font-semibold text-foreground">{o.title}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{o.body}</dd>
+          <div className="ph-switch">
+            {(["distance", "arrival"] as const).map((g) => (
+              <button key={g} aria-pressed={goal === g} onClick={() => choose(g)}>
+                {g === "distance" ? (
+                  <>
+                    <Route />
+                    Shorter routes
+                  </>
+                ) : (
+                  <>
+                    <Timer />
+                    Earlier deliveries
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+          <p className="ph-note">
+            {goal === "distance"
+              ? "Minimise straight-line distance for each round trip."
+              : "Minimise average arrival time, giving higher-demand stops more weight."}{" "}
+            Stops and depots stay fixed.
+          </p>
+          {result.unrouted.length > 0 && (
+            <button className="ph-link" onClick={() => onOpenModule("distribution")}>
+              {result.unrouted.length} unassigned markets excluded · Edit stops
+            </button>
+          )}
+          <div className="ph-metrics" aria-live="polite">
+            <div>
+              <span>Metric</span>
+              <span>Current</span>
+              <span>Proposed</span>
+            </div>
+            {[
+              [
+                "Distance / run",
+                fmt.dp1(result.kpi.cycleKm) + " km",
+                fmt.dp1(alt.kpi.cycleKm) + " km",
+              ],
+              [
+                "Avg. delivery",
+                next.now === null ? "—" : fmt.dp1(next.now) + " min",
+                next.after === null ? "—" : fmt.dp1(next.after) + " min",
+              ],
+              [
+                "Monthly fleet cost",
+                fmt.money2(result.kpi.monthlyFleetCost),
+                fmt.money2(alt.kpi.monthlyFleetCost),
+              ],
+            ].map(([label, a, b]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <span>{a}</span>
+                <strong>{b}</strong>
               </div>
             ))}
-          </dl>
-          <div className="mt-6 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center">
-            <p className="text-sm font-medium text-foreground">Jump into the studio:</p>
-            <div className="flex flex-wrap gap-2">
-              {JUMPS.map((j) => (
-                <button
-                  key={j.id}
-                  type="button"
-                  onClick={() => onOpenModule(j.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-                >
-                  {j.label} <ArrowRight aria-hidden="true" className="size-3.5 text-primary" />
-                </button>
-              ))}
-            </div>
+          </div>
+          <div className="ph-callout" role="status">
+            {canUndo && <b>Routes updated. </b>}
+            {next.changed ? (
+              <>
+                {next.changed} of {result.routes.length} routes change.{" "}
+                {Math.abs(result.fleet.total - alt.fleet.total) < 0.005
+                  ? "Monthly cost is unchanged."
+                  : fmt.money2(Math.abs(result.fleet.total - alt.fleet.total)) +
+                    (alt.fleet.total > result.fleet.total ? " more" : " less") +
+                    " per month."}
+              </>
+            ) : (
+              "No better stop order found for this goal."
+            )}
+          </div>
+          <div className="ph-actions">
+            <button className="ph-cta" disabled={!next.changed} onClick={apply}>
+              <Check />
+              Apply route plan
+            </button>
+            {canUndo ? (
+              <button
+                className="ph-link"
+                onClick={() => {
+                  setState(undo.before);
+                  setUndo(undefined);
+                  setPreview(false);
+                }}
+              >
+                <Undo2 />
+                Undo changes
+              </button>
+            ) : (
+              <button className="ph-link" onClick={() => onOpenModule("distribution")}>
+                Edit stops <ArrowRight />
+              </button>
+            )}
+          </div>
+          <details>
+            <summary>Compare stop sequences</summary>
+            {result.routes.map((r, i) => (
+              <div className="ph-detail" key={r.region.id}>
+                <b>{r.region.name}</b>
+                <p>Current · {r.stops.map((x) => x.id).join(" → ") || "No stops"}</p>
+                <p>Proposed · {alt.routes[i]?.stops.map((x) => x.id).join(" → ") || "No stops"}</p>
+              </div>
+            ))}
+            <p className="ph-note">
+              {next.approximate
+                ? "Tours over six stops use a segment reversal heuristic, limited to 16 passes."
+                : "Every stop order was checked."}{" "}
+              Each trip starts and ends at its warehouse. Delivery time is the demand-weighted mean
+              arrival from departure. Monthly cost includes all runs and fixed vehicle costs.
+            </p>
+          </details>
+        </section>
+        <section className="ph-card ph-map">
+          <div className="ph-title">
+            <h2>Delivery network</h2>
+            <select
+              aria-label="Map plan"
+              value={preview ? "proposed" : "current"}
+              onChange={(e) => setPreview(e.target.value === "proposed")}
+            >
+              <option value="current">Current</option>
+              <option value="proposed">Proposed</option>
+            </select>
+          </div>
+          <ModelPulse result={preview ? alt : result} />
+          <div className="ph-legend">
+            {result.regions.map((r) => (
+              <span key={r.region.id}>
+                <i className={tone(r.region).bg} />
+                {r.region.name.split(" ")[0]}
+              </span>
+            ))}
           </div>
         </section>
-
-        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          <ModelPulse result={result} />
-        </div>
       </div>
     </header>
   );
@@ -137,9 +265,15 @@ const WORKBOOK_THEMES = [
 
 export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) => void }) {
   return (
-    <section id="context" aria-labelledby="context-heading" className="scroll-mt-16 border-t border-border">
+    <section
+      id="context"
+      aria-labelledby="context-heading"
+      className="scroll-mt-16 border-t border-border"
+    >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <h2 id="context-heading" className="text-3xl font-medium">Coursework themes and this rebuild</h2>
+        <h2 id="context-heading" className="text-3xl font-medium">
+          Coursework themes and this rebuild
+        </h2>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
@@ -151,7 +285,9 @@ export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) =
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-6">
-            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Planning question</p>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Planning question
+            </p>
             <p className="mt-3 font-serif text-2xl leading-snug text-foreground">
               How can a regional distributor assign market demand to regional warehouses while
               balancing delivery distance, operating cost, lead time and safety stock?
@@ -163,20 +299,44 @@ export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) =
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           Themes from the course project framework, and where each one appears in this prototype.
         </p>
-        <div className="relative mt-4 overflow-x-auto rounded-md border border-border" role="region" aria-label="Course framework mapping" tabIndex={0}>
+        <div
+          className="relative mt-4 overflow-x-auto rounded-md border border-border"
+          role="region"
+          aria-label="Course framework mapping"
+          tabIndex={0}
+        >
           <table className="w-full text-sm">
-            <caption className="sr-only">Course framework themes mapped to modules in this prototype</caption>
+            <caption className="sr-only">
+              Course framework themes mapped to modules in this prototype
+            </caption>
             <thead className="border-b border-border bg-muted/50">
               <tr>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Course framework theme</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">In this independent prototype</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Module</th>
+                <th
+                  scope="col"
+                  className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+                >
+                  Course framework theme
+                </th>
+                <th
+                  scope="col"
+                  className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+                >
+                  In this independent prototype
+                </th>
+                <th
+                  scope="col"
+                  className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+                >
+                  Module
+                </th>
               </tr>
             </thead>
             <tbody>
               {FRAMEWORK.map((f) => (
                 <tr key={f.theme} className="border-b border-border last:border-0">
-                  <th scope="row" className="px-3 py-2 text-left font-medium whitespace-nowrap">{f.theme}</th>
+                  <th scope="row" className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                    {f.theme}
+                  </th>
                   <td className="min-w-64 px-3 py-2 text-muted-foreground">{f.prototype}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     {f.module && isModuleId(f.module) ? (
@@ -199,13 +359,19 @@ export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) =
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-lg border border-border bg-card p-5">
-            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Project workbook themes</p>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Project workbook themes
+            </p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
-              {WORKBOOK_THEMES.map((t) => <li key={t}>{t}</li>)}
+              {WORKBOOK_THEMES.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
             </ul>
           </div>
           <div className="rounded-lg border border-primary/40 bg-primary/5 p-5">
-            <p className="text-xs font-semibold tracking-wider text-primary uppercase">This 2026 rebuild</p>
+            <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+              This 2026 rebuild
+            </p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
               <li>Simplified, interactive learning prototype</li>
               <li>Textbook heuristics chosen for this rebuild</li>
