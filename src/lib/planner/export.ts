@@ -2,7 +2,7 @@
  * CSV exports of studio results. Pure string builders: the download itself is
  * triggered by the component (see src/lib/download.ts).
  */
-import { siteAssignments, type StudioResult } from "./model";
+import { avgDeliveryMinutes, siteAssignments, type StudioResult } from "./model";
 
 export type CsvCell = string | number;
 
@@ -48,6 +48,49 @@ export function hubAssignmentCsv(result: StudioResult): string {
         site ? round(site.share * 100, 1) : "",
       ]);
     }
+  }
+  return toCsv(rows);
+}
+
+export function tourComparisonCsv(
+  before: StudioResult,
+  after: StudioResult,
+  goal: string,
+  demand: Record<string, number>,
+) {
+  const rows: CsvCell[][] = [
+    [
+      "Plan",
+      "Goal",
+      "Region",
+      "Depot",
+      "Stop sequence",
+      "Straight-line km (schematic)",
+      "Round trip minutes",
+      "Network demand-weighted arrival (minutes)",
+      "Monthly network fleet cost (c.u.)",
+      "Unassigned markets",
+    ],
+  ];
+  for (const [name, plan] of [
+    ["Current", before],
+    ["Proposed", after],
+  ] as const) {
+    for (const route of plan.routes)
+      rows.push([
+        name,
+        goal,
+        route.region.name,
+        route.depotLabel,
+        route.stops.map((s) => s.id).join(" > "),
+        round(route.km, 2),
+        round(route.totalMin, 2),
+        plan.routes.some((r) => r.stops.some((s) => (demand[s.id] ?? 0) > 0))
+          ? round(avgDeliveryMinutes(plan, demand), 2)
+          : "",
+        round(plan.kpi.monthlyFleetCost, 2),
+        plan.unrouted.map((n) => n.id).join(" "),
+      ]);
   }
   return toCsv(rows);
 }

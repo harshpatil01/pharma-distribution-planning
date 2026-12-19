@@ -22,11 +22,16 @@ export function ModelPulse({ result }: { result: StudioResult }) {
   const stops = routes.reduce((n, r) => n + r.stops.length, 0);
 
   return (
-    <figure data-paused={paused} className="group m-0 flex h-full min-w-0 flex-col rounded-lg border border-border bg-card p-4 sm:p-5">
+    <figure
+      data-paused={paused}
+      className="group m-0 flex h-full min-w-0 flex-col rounded-lg border border-border bg-card p-4 sm:p-5"
+    >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Illustrative animation</p>
-          <p className="mt-1 text-sm font-medium text-foreground">The synthetic model in motion</p>
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+            Illustrative animation
+          </p>
+          <p className="mt-1 text-sm font-medium text-foreground">Straight-line routes</p>
         </div>
         <button
           type="button"
@@ -34,32 +39,57 @@ export function ModelPulse({ result }: { result: StudioResult }) {
           onClick={() => setPaused((p) => !p)}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden motion-reduce:hidden"
         >
-          {paused ? <Play aria-hidden="true" className="size-3.5" /> : <Pause aria-hidden="true" className="size-3.5" />}
+          {paused ? (
+            <Play aria-hidden="true" className="size-3.5" />
+          ) : (
+            <Pause aria-hidden="true" className="size-3.5" />
+          )}
           {paused ? "Play animation" : "Pause animation"}
         </button>
       </div>
 
-      <svg viewBox="-10 -10 720 680" role="img" aria-labelledby={`${titleId} ${descId}`} className="mx-auto mt-2 h-auto w-full max-w-md lg:max-h-72">
+      <svg
+        viewBox="-10 -10 720 680"
+        role="img"
+        aria-labelledby={`${titleId} ${descId}`}
+        className="mx-auto mt-2 h-auto w-full max-w-md max-h-72"
+      >
         <title id={titleId}>Illustrative animation of the four synthetic delivery routes</title>
         <desc id={descId}>
-          A pulse loops along each region&apos;s current stop sequence on the schematic outline. Drawn from
-          the synthetic studio routes; not a real-time feed.
+          A pulse loops along each region&apos;s current stop sequence on the schematic outline.
+          Drawn from the synthetic studio routes; not a real-time feed.
         </desc>
-        <polygon points={outline} className="fill-map-land stroke-map-edge" strokeWidth={2} strokeLinejoin="round" strokeDasharray="6 4" />
+        <polygon
+          points={outline}
+          className="fill-map-land stroke-map-edge"
+          strokeWidth={2}
+          strokeLinejoin="round"
+          strokeDasharray="6 4"
+        />
 
         <g aria-hidden="true">
           {NODES.map((n) => {
             const r = regionOf.get(n.region);
-            return r ? <circle key={n.id} cx={n.x} cy={n.y} r={5} className={tone(r).fill} fillOpacity={0.55} /> : null;
+            return r ? (
+              <circle key={n.id} cx={n.x} cy={n.y} r={8} className={tone(r).fill} fillOpacity={1} />
+            ) : null;
           })}
         </g>
 
         {routes.map((route, i) => {
-          const points = [route.depot, ...route.stops, route.depot].map((p) => `${p.x},${p.y}`).join(" ");
+          const points = [route.depot, ...route.stops, route.depot]
+            .map((p) => `${p.x},${p.y}`)
+            .join(" ");
           const t = tone(route.region);
           return (
             <g key={route.region.id} aria-hidden="true">
-              <polyline points={points} className={cn(t.stroke, "fill-none")} strokeWidth={2} strokeOpacity={0.35} strokeLinejoin="round" />
+              <polyline
+                points={points}
+                className={cn(t.stroke, "fill-none")}
+                strokeWidth={4}
+                strokeOpacity={0.72}
+                strokeLinejoin="round"
+              />
               <polyline
                 points={points}
                 pathLength={100}
@@ -80,7 +110,10 @@ export function ModelPulse({ result }: { result: StudioResult }) {
                 height={22}
                 rx={2}
                 transform={`rotate(45 ${route.depot.x} ${route.depot.y})`}
-                className={cn(result.sites.length === 1 ? "fill-foreground" : t.fill, "stroke-card")}
+                className={cn(
+                  result.sites.length === 1 ? "fill-foreground" : t.fill,
+                  "stroke-card",
+                )}
                 strokeWidth={3}
               />
             </g>
@@ -88,16 +121,8 @@ export function ModelPulse({ result }: { result: StudioResult }) {
         })}
       </svg>
 
-      <figcaption className="mt-3 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-        <span className="block">
-          Each pulse follows a region&apos;s current stop sequence: {routes.length} synthetic routes,{" "}
-          {stops} stops, <span className="tabular font-mono text-foreground">{fmt.int(result.kpi.cycleKm)}</span>{" "}
-          straight-line km per run. Edit a route in the studio and the paths redraw.
-        </span>
-        <span className="block">
-          Illustrative only, not a live feed.
-          <span className="hidden motion-reduce:inline"> Motion is off because your device asks for reduced motion.</span>
-        </span>
+      <figcaption className="text-center text-sm text-muted-foreground">
+        {routes.length} routes · {stops} stops · {fmt.dp1(result.kpi.cycleKm)} km per run
       </figcaption>
     </figure>
   );

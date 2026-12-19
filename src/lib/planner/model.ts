@@ -73,10 +73,21 @@ export function centerOfGravity(points: { x: number; y: number; w: number }[]): 
 /** Inverse standard normal CDF (Acklam's rational approximation, about 1e-9 accuracy). */
 export function zScore(serviceLevelPct: number): number {
   const p = Math.min(0.9999, Math.max(0.5, serviceLevelPct / 100));
-  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239] as const;
-  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572] as const;
-  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783] as const;
-  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416] as const;
+  const a = [
+    -39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716,
+    2.506628277459239,
+  ] as const;
+  const b = [
+    -54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972,
+    -13.28068155288572,
+  ] as const;
+  const c = [
+    -0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734,
+    4.374664141464968, 2.938163982698783,
+  ] as const;
+  const d = [
+    0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416,
+  ] as const;
   const high = 1 - 0.02425;
   if (p <= high) {
     const q = p - 0.5;
@@ -97,7 +108,13 @@ export function zScore(serviceLevelPct: number): number {
  * Safety stock with demand and lead-time variability (textbook form):
  *   SS = z × √(L × σd² + d² × σL²)
  */
-export function safetyStock(z: number, d: number, sigmaD: number, L: number, sigmaL: number): number {
+export function safetyStock(
+  z: number,
+  d: number,
+  sigmaD: number,
+  L: number,
+  sigmaL: number,
+): number {
   return z * Math.sqrt(L * sigmaD * sigmaD + d * d * sigmaL * sigmaL);
 }
 
@@ -196,17 +213,40 @@ export interface FleetResult {
 export function fleetCost(cycleKm: number, vehicles: number, p: Params): FleetResult {
   const monthlyKm = cycleKm * p.runsPerMonth;
   const items: FleetItem[] = [
-    { key: "fuel", label: "Fuel", basis: "per km driven", value: (monthlyKm * p.fuelUse * p.fuelPrice) / 100 },
-    { key: "maintenance", label: "Maintenance", basis: "per km driven", value: monthlyKm * p.maintenance },
+    {
+      key: "fuel",
+      label: "Fuel",
+      basis: "per km driven",
+      value: (monthlyKm * p.fuelUse * p.fuelPrice) / 100,
+    },
+    {
+      key: "maintenance",
+      label: "Maintenance",
+      basis: "per km driven",
+      value: monthlyKm * p.maintenance,
+    },
     { key: "tyres", label: "Tyres", basis: "per km driven", value: monthlyKm * p.tyres },
     { key: "lease", label: "Vehicle lease", basis: "per vehicle", value: vehicles * p.lease },
     { key: "insurance", label: "Insurance", basis: "per vehicle", value: vehicles * p.insurance },
-    { key: "inspection", label: "Inspection", basis: "per vehicle", value: (vehicles * p.inspection) / 12 },
+    {
+      key: "inspection",
+      label: "Inspection",
+      basis: "per vehicle",
+      value: (vehicles * p.inspection) / 12,
+    },
   ];
   const variable = items.slice(0, 3).reduce((s, i) => s + i.value, 0);
   const fixed = items.slice(3).reduce((s, i) => s + i.value, 0);
   const total = variable + fixed;
-  return { vehicles, monthlyKm, items, variable, fixed, total, costPerKm: monthlyKm > 0 ? total / monthlyKm : 0 };
+  return {
+    vehicles,
+    monthlyKm,
+    items,
+    variable,
+    fixed,
+    total,
+    costPerKm: monthlyKm > 0 ? total / monthlyKm : 0,
+  };
 }
 
 export interface Kpis {
@@ -250,19 +290,26 @@ export function computeStudio(state: StudioState): StudioResult {
   const q = (id: string) => Math.max(0, demand[id] ?? 0);
   const w = (id: string) => (weightMode === "equal" ? 1 : q(id));
 
-  const central =
-    centerOfGravity(NODES.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? { x: 0, y: 0 };
+  const central = centerOfGravity(NODES.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? {
+    x: 0,
+    y: 0,
+  };
   const consolidated = p.hubMode === "consolidated";
 
   const regions: RegionResult[] = REGIONS.map((region) => {
     const members = NODES.filter((n) => n.region === region.id);
-    const cog =
-      centerOfGravity(members.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? central;
+    const cog = centerOfGravity(members.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? central;
     const site = consolidated ? central : cog;
-    const nodes = members.map((node) => ({ node, demand: q(node.id), distanceToSite: distance(node, site) }));
+    const nodes = members.map((node) => ({
+      node,
+      demand: q(node.id),
+      distanceToSite: distance(node, site),
+    }));
     const annualDemand = nodes.reduce((s, n) => s + n.demand, 0);
     const avgDistance =
-      annualDemand > 0 ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / annualDemand : 0;
+      annualDemand > 0
+        ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / annualDemand
+        : 0;
     const dailyDemand = p.workingDays > 0 ? annualDemand / p.workingDays : 0;
     const dailySigma = dailyDemand * p.cv;
     const ss = safetyStock(z, dailyDemand, dailySigma, p.leadTimeDays, p.leadTimeSdDays);
@@ -284,7 +331,13 @@ export function computeStudio(state: StudioState): StudioResult {
   const regionalSafetyStock = regions.reduce((s, r) => s + r.safetyStock, 0);
   const pooledDaily = regions.reduce((s, r) => s + r.dailyDemand, 0);
   const pooledSigma = Math.sqrt(regions.reduce((s, r) => s + r.dailySigma * r.dailySigma, 0));
-  const pooledSafetyStock = safetyStock(z, pooledDaily, pooledSigma, p.leadTimeDays, p.leadTimeSdDays);
+  const pooledSafetyStock = safetyStock(
+    z,
+    pooledDaily,
+    pooledSigma,
+    p.leadTimeDays,
+    p.leadTimeSdDays,
+  );
 
   const sites = consolidated
     ? [{ label: CENTRAL_LABEL, point: central, regions: REGIONS.map((r) => r.id) }]
@@ -301,7 +354,17 @@ export function computeStudio(state: StudioState): StudioResult {
     const km = legs.reduce((s, l) => s + l.km, 0);
     const driveMin = legs.reduce((s, l) => s + l.driveMin, 0);
     const serviceMin = stops.length * p.serviceMinutes;
-    return { region: r.region, depot: r.site, depotLabel: r.siteLabel, stops, legs, km, driveMin, serviceMin, totalMin: driveMin + serviceMin };
+    return {
+      region: r.region,
+      depot: r.site,
+      depotLabel: r.siteLabel,
+      stops,
+      legs,
+      km,
+      driveMin,
+      serviceMin,
+      totalMin: driveMin + serviceMin,
+    };
   });
   const unrouted = NODES.filter((n) => !routed.has(n.id));
 
@@ -317,7 +380,13 @@ export function computeStudio(state: StudioState): StudioResult {
     regions,
     central,
     sites,
-    inventory: { regionalSafetyStock, pooledDaily, pooledSigma, pooledSafetyStock, heldSafetyStock },
+    inventory: {
+      regionalSafetyStock,
+      pooledDaily,
+      pooledSigma,
+      pooledSafetyStock,
+      heldSafetyStock,
+    },
     routes,
     unrouted,
     fleet,
@@ -364,7 +433,9 @@ export interface SiteAssignment {
 export function siteAssignments(result: StudioResult): SiteAssignment[] {
   const total = result.kpi.annualDemand;
   return result.sites.map((site) => {
-    const nodes = result.regions.filter((r) => site.regions.includes(r.region.id)).flatMap((r) => r.nodes);
+    const nodes = result.regions
+      .filter((r) => site.regions.includes(r.region.id))
+      .flatMap((r) => r.nodes);
     const demand = nodes.reduce((s, n) => s + n.demand, 0);
     return {
       label: site.label,
@@ -372,7 +443,8 @@ export function siteAssignments(result: StudioResult): SiteAssignment[] {
       markets: nodes.map((n) => n.node.id),
       demand,
       share: total > 0 ? demand / total : 0,
-      avgDistance: demand > 0 ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / demand : 0,
+      avgDistance:
+        demand > 0 ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / demand : 0,
     };
   });
 }
@@ -435,17 +507,30 @@ export function scenarioDelta(a: number | null, b: number | null): Delta {
   const av = a ?? 0;
   const bv = b ?? 0;
   const delta = bv - av;
-  const changed = (a === null) !== (b === null) || Math.abs(delta) > 1e-6 * Math.max(1, Math.abs(av), Math.abs(bv));
-  return { delta, pct: a !== null && b !== null && Math.abs(a) > 1e-9 ? (delta / a) * 100 : null, changed };
+  const changed =
+    (a === null) !== (b === null) ||
+    Math.abs(delta) > 1e-6 * Math.max(1, Math.abs(av), Math.abs(bv));
+  return {
+    delta,
+    pct: a !== null && b !== null && Math.abs(a) > 1e-9 ? (delta / a) * 100 : null,
+    changed,
+  };
 }
 
 /** Per-site loads of two scenarios side by side; a site missing from one side is null. */
 export function compareSiteLoads(a: SiteAssignment[], b: SiteAssignment[]) {
-  const labels = [...a.map((s) => s.label), ...b.map((s) => s.label)].filter((l, i, all) => all.indexOf(l) === i);
+  const labels = [...a.map((s) => s.label), ...b.map((s) => s.label)].filter(
+    (l, i, all) => all.indexOf(l) === i,
+  );
   return labels.map((label) => {
     const sa = a.find((s) => s.label === label) ?? null;
     const sb = b.find((s) => s.label === label) ?? null;
-    return { label, a: sa, b: sb, delta: scenarioDelta(sa ? sa.demand : null, sb ? sb.demand : null) };
+    return {
+      label,
+      a: sa,
+      b: sb,
+      delta: scenarioDelta(sa ? sa.demand : null, sb ? sb.demand : null),
+    };
   });
 }
 
@@ -464,10 +549,18 @@ export interface Takeaway {
 /** Inputs for the one-line takeaway under the scorecard: busiest site and biggest cost driver. */
 export function keyTakeaway(result: StudioResult): Takeaway {
   const sites = siteAssignments(result);
-  const top = sites.reduce<SiteAssignment | null>((best, s) => (best === null || s.demand > best.demand ? s : best), null);
+  const top = sites.reduce<SiteAssignment | null>(
+    (best, s) => (best === null || s.demand > best.demand ? s : best),
+    null,
+  );
   const f = result.fleet;
   const topCost =
-    f.total > 0 ? f.items.reduce<FleetItem | null>((best, i) => (best === null || i.value > best.value ? i : best), null) : null;
+    f.total > 0
+      ? f.items.reduce<FleetItem | null>(
+          (best, i) => (best === null || i.value > best.value ? i : best),
+          null,
+        )
+      : null;
   return {
     topSite: top && top.demand > 0 ? top : null,
     siteCount: sites.length,
@@ -516,8 +609,14 @@ export function nearestNeighbourOrder(depot: Point, ids: string[]): string[] {
 /* ---------- Formatting ---------- */
 
 const intFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const oneDp = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const twoDp = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const oneDp = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 1,
+  minimumFractionDigits: 1,
+});
+const twoDp = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 2,
+});
 
 export const fmt = {
   int: (n: number) => intFmt.format(Math.round(n)),
@@ -532,3 +631,73 @@ export const fmt = {
     return h > 0 ? `${h} h ${String(r).padStart(2, "0")} min` : `${r} min`;
   },
 };
+
+export type Goal = "distance" | "arrival";
+
+// Keep depots and stop membership fixed. Compare every ordering on the
+// default four-stop tours. Bound work for user-built tours by reversing
+// segments until there is no further improvement or 16 passes have run.
+export function routeProposal(state: StudioState, goal: Goal) {
+  const current = computeStudio(state);
+  const routes = { ...state.routes };
+  const { speedKmh, serviceMinutes } = state.params;
+  for (const route of current.routes) {
+    function score(stops: MarketNode[]) {
+      const legs = routeLegs(route.depot, route.depotLabel, stops, speedKmh, serviceMinutes);
+      const km = legs.reduce((s, l) => s + l.km, 0);
+      const arrival = stops.reduce(
+        (s, n, i) => s + Math.max(0, state.demand[n.id] ?? 0) * legs[i]!.arriveMin,
+        0,
+      );
+      return goal === "distance" ? ([km, arrival] as const) : ([arrival, km] as const);
+    }
+    let best = route.stops;
+    let rank = score(best);
+    function consider(stops: MarketNode[]) {
+      const next = score(stops);
+      if (
+        next[0] < rank[0] - 1e-7 ||
+        (Math.abs(next[0] - rank[0]) < 1e-7 && next[1] < rank[1] - 1e-7)
+      ) {
+        best = stops;
+        rank = next;
+      }
+    }
+    function enumerate(prefix: MarketNode[], remaining: MarketNode[]) {
+      if (!remaining.length) consider(prefix);
+      else
+        remaining.forEach((stop, i) =>
+          enumerate(
+            [...prefix, stop],
+            remaining.filter((_, j) => j !== i),
+          ),
+        );
+    }
+    if (best.length <= 6) enumerate([], best);
+    else
+      for (let pass = 0; pass < 16; pass++) {
+        const start = best;
+        for (let i = 0; i < start.length; i++)
+          for (let j = i + 2; j <= start.length; j++)
+            consider([...start.slice(0, i), ...start.slice(i, j).reverse(), ...start.slice(j)]);
+        if (best === start) break;
+      }
+    routes[route.region.id] = best.map((n) => n.id);
+  }
+  const alternative = computeStudio({ ...state, routes });
+  const changed = current.routes.filter((r) =>
+    routes[r.region.id].some((id, i) => r.stops[i]?.id !== id),
+  ).length;
+  const arrival = (result: StudioResult) =>
+    result.routes.some((r) => r.stops.some((s) => (state.demand[s.id] ?? 0) > 0))
+      ? avgDeliveryMinutes(result, state.demand)
+      : null;
+  return {
+    routes,
+    alternative,
+    changed,
+    now: arrival(current),
+    after: arrival(alternative),
+    approximate: current.routes.some((r) => r.stops.length > 6),
+  };
+}
