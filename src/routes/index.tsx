@@ -2,7 +2,7 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Planner } from "@/components/planner/Planner";
 import { isModuleId } from "@/components/planner/studio-types";
 
-const TITLE = "Pharma Distribution Planning — interactive demo";
+const TITLE = "Pharma Distribution · Pharmaceutical Distribution Planning";
 const DESCRIPTION =
   "A supply-chain planning studio on fully synthetic data: zoning, safety stock, route sequences, fleet cost, warehouse options, a mock order flow and a live scorecard. An independent 2026 rebuild informed by SRH Hamburg coursework.";
 
@@ -23,7 +23,8 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
+      { name: "twitter:title", content: "Pharma Distribution" },
+      { property: "og:title", content: "Pharma Distribution" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

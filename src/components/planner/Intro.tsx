@@ -32,7 +32,7 @@ export function NoticeBar() {
       <div className="ph-wrap">
         <a href="#overview" className="ph-brand">
           <Waypoints />
-          Kestrel <span>Distribution</span>
+          Pharma <span>Distribution</span>
         </a>
         <nav>
           <a href="#compare">Routes</a>

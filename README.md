@@ -1,4 +1,6 @@
-# Pharma Distribution Planning
+# Pharma Distribution
+
+**Pharmaceutical Distribution Planning**
 
 *Poland regional distribution network · interactive rebuild of an SRH Hamburg university project (May–Jun 2024)*
 
