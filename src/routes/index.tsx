@@ -4,7 +4,7 @@ import { isModuleId } from "@/components/planner/studio-types";
 
 const TITLE = "Pharma Distribution · Pharmaceutical Distribution Planning";
 const DESCRIPTION =
-  "A supply-chain planning studio on fully synthetic data: zoning, safety stock, route sequences, fleet cost, warehouse options, a mock order flow and a live scorecard. An independent 2026 rebuild informed by SRH Hamburg coursework.";
+  "A supply-chain planning studio on fully synthetic data: zoning, safety stock, route sequences, fleet cost, warehouse options, a mock order flow and a live scorecard. An independent 2026 rebuild informed by SRH University coursework.";
 
 // Selected studio module lives in the URL (?module=inventory) so a view can be shared.
 // Hand-written validator: the project uses zod 4, which the zod adapter does not support.

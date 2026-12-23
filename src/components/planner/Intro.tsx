@@ -45,7 +45,7 @@ export function NoticeBar() {
         </a>
       </div>
       <p role="note">
-        University Project (SRH Hamburg) · May–Jun 2024 · Rebuilt as an interactive demo in 2026
+        University Project (SRH University) · May–Jun 2024 · Rebuilt as an interactive demo in 2026
         with AI assistance · Synthetic data
       </p>
     </div>
