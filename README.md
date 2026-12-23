@@ -2,13 +2,13 @@
 
 **Pharmaceutical Distribution Planning**
 
-*Poland regional distribution network · interactive rebuild of an SRH Hamburg university project (May–Jun 2024)*
+*Poland regional distribution network · interactive rebuild of an SRH University university project (May–Jun 2024)*
 
 Excel-style distribution plan for a pharmaceutical network in Poland: city-level demand, regional warehouses, delivery routes, transport lead times, operating costs and safety stock.
 
 An interactive supply-chain planning studio on synthetic data. Seven linked modules show how zoning, inventory, delivery routes, fleet costs, warehouse processes and order flow connect, and how each assumption moves the numbers.
 
-> **Learning prototype · synthetic data · independent 2026 rebuild of SRH Hamburg coursework (May–Jun 2024) · built with Lovable and AI assistance.** Every market, demand figure, position, cost, lead time and result is invented; the distributor is fictional and the map is schematic. Limitations are listed once, under [Limitations](#limitations).
+> **Learning prototype · synthetic data · independent 2026 rebuild of SRH University coursework (May–Jun 2024) · built with Lovable and AI assistance.** Every market, demand figure, position, cost, lead time and result is invented; the distributor is fictional and the map is schematic. Limitations are listed once, under [Limitations](#limitations).
 
 **Live demo:** [pharma-distribution-planning.lovable.app](https://pharma-distribution-planning.lovable.app)
 
@@ -26,7 +26,7 @@ An interactive supply-chain planning studio on synthetic data. Seven linked modu
 
 ## Context: source themes and this prototype
 
-**Origin.** University coursework at SRH Hamburg, May–June 2024, completed in a coursework context.
+**Origin.** University coursework at SRH University, May–June 2024, completed in a coursework context.
 
 **Course framework (lecture slides).** Themes from the course project framework, and where each appears in this prototype:
 
@@ -50,7 +50,7 @@ An interactive supply-chain planning studio on synthetic data. Seven linked modu
 
 ## Comparing delivery routes
 
-**University Project (SRH Hamburg) · May–Jun 2024. Rebuilt as an interactive demo in 2026** with Lovable and Codex assistance. The route comparison is an independent extension.
+**University Project (SRH University) · May–Jun 2024. Rebuilt as an interactive demo in 2026** with Lovable and Codex assistance. The route comparison is an independent extension.
 
 Choose **Shorter routes** or **Earlier deliveries**. Switch the map to **Proposed**, inspect the stop sequences, then export both plans or apply one to the seven linked modules. Undo is available until the next model edit. Each route keeps the same depot and markets. Unassigned markets remain excluded.
 
@@ -162,7 +162,7 @@ These notes describe what the current prototype visibly does. They are not perso
 - **Heuristic location estimates are distinguished from optimisation.** Centre-of-gravity sites and nearest-neighbour route ordering are labelled as educational heuristics, and distances as straight-line estimates, not as facility-location or vehicle-routing optimisation.
 - **One shared synthetic scenario drives consistent views.** A single scenario state feeds every module and the KPI scorecard, so a demand edit, route change or preset updates the related figures everywhere at once.
 
-The 2026 rebuild was made independently by Harsh Patil with Lovable and AI assistance, informed by SRH Hamburg coursework themes.
+The 2026 rebuild was made independently by Harsh Patil with Lovable and AI assistance, informed by SRH University coursework themes.
 
 ## License
 
