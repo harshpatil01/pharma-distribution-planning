@@ -701,3 +701,43 @@ export function routeProposal(state: StudioState, goal: Goal) {
     approximate: current.routes.some((r) => r.stops.length > 6),
   };
 }
+
+export type DispatchPhase = "loading" | "en-route" | "on-site" | "returning" | "back";
+
+export interface DispatchStatus {
+  phase: DispatchPhase;
+  /** Label of the stop being driven to or served; the depot when returning. */
+  at: string;
+  stopsDone: number;
+  /** Share of the route's total time elapsed, 0 to 1. */
+  progress: number;
+}
+
+/**
+ * Where one planned route would be after `elapsedMin` minutes, for the
+ * illustrative dispatch replay. Uses the same legs as the studio, with
+ * `loadMin` of loading before departure. Display only: no figure here
+ * feeds back into the plan.
+ */
+export function dispatchStatus(
+  route: Pick<RouteResult, "legs" | "depotLabel" | "totalMin">,
+  elapsedMin: number,
+  serviceMinutes: number,
+  loadMin = 0,
+): DispatchStatus {
+  const legs = route.legs;
+  const span = loadMin + route.totalMin;
+  const progress = span > 0 ? Math.min(1, Math.max(0, elapsedMin / span)) : 1;
+  if (legs.length === 0) return { phase: "back", at: route.depotLabel, stopsDone: 0, progress: 1 };
+  if (elapsedMin < loadMin) return { phase: "loading", at: legs[0]!.to, stopsDone: 0, progress };
+  const t = elapsedMin - loadMin;
+  for (let i = 0; i < legs.length; i++) {
+    const leg = legs[i]!;
+    const last = i === legs.length - 1;
+    if (t < leg.arriveMin)
+      return { phase: last ? "returning" : "en-route", at: leg.to, stopsDone: i, progress };
+    if (!last && t < leg.arriveMin + serviceMinutes)
+      return { phase: "on-site", at: leg.to, stopsDone: i, progress };
+  }
+  return { phase: "back", at: route.depotLabel, stopsDone: legs.length - 1, progress: 1 };
+}

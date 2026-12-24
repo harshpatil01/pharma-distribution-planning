@@ -20,7 +20,7 @@ import {
 } from "@/lib/planner/model";
 import { tourComparisonCsv } from "@/lib/planner/export";
 import { downloadCsv } from "@/lib/download";
-import { DeliveryArt } from "./DeliveryArt";
+import { DispatchBoard } from "./DispatchBoard";
 import { ModelPulse } from "./ModelPulse";
 import { isModuleId, type ModuleId } from "./studio-types";
 import { tone } from "./tones";
@@ -96,7 +96,7 @@ export function Intro({ state, result, setState, onOpenModule }: Props) {
             </button>
           </div>
         </div>
-        <DeliveryArt />
+        <DispatchBoard result={result} serviceMinutes={state.params.serviceMinutes} />
       </section>
       <div className="ph-grid" id="compare">
         <section className="ph-card ph-review">
